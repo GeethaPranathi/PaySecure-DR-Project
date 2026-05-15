@@ -1,0 +1,37 @@
+{
+  "Comment": "Route 53 Failover Configuration for PaySecure Gateway",
+  "Changes": [
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "api.paysecure.in",
+        "Type": "A",
+        "SetIdentifier": "Primary-Mumbai",
+        "Failover": "PRIMARY",
+        "AliasTarget": {
+          "HostedZoneId": "Z0000000000000000000M",
+          "DNSName": "primary-alb.paysecure.in",
+          "EvaluateTargetHealth": true
+        },
+        "HealthCheckId": "HC-12345678-aaaa-bbbb-cccc-primary",
+        "TTL": 60
+      }
+    },
+    {
+      "Action": "UPSERT",
+      "ResourceRecordSet": {
+        "Name": "api.paysecure.in",
+        "Type": "A",
+        "SetIdentifier": "Secondary-Hyderabad",
+        "Failover": "SECONDARY",
+        "AliasTarget": {
+          "HostedZoneId": "Z0000000000000000000H",
+          "DNSName": "standby-alb.paysecure.in",
+          "EvaluateTargetHealth": true
+        },
+        "HealthCheckId": "HC-87654321-dddd-eeee-ffff-secondary",
+        "TTL": 60
+      }
+    }
+  ]
+}

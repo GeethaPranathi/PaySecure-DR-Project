@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net" modified="2026-05-15T12:00:00.000Z" agent="Mozilla/5.0" version="21.1.2" type="device">
+  <diagram id="active-passive" name="Active-Passive Architecture">
+    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- AWS Global -->
+        <mxCell id="route53" value="Amazon Route 53 (DNS)&#10;Primary: ap-south-1&#10;Failover: ap-south-2" style="ellipse;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="20" width="200" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Mumbai Region (Primary) -->
+        <mxCell id="mumbai" value="Active Region: ap-south-1 (Mumbai)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="150" width="450" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-alb" value="ALB (Active)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="mumbai">
+          <mxGeometry x="165" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-eks" value="EKS Cluster (24 Nodes)&#10;100% Traffic" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="mumbai">
+          <mxGeometry x="90" y="130" width="270" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-aurora" value="Aurora Global DB (Writer)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="mumbai">
+          <mxGeometry x="40" y="280" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-dynamo" value="DynamoDB Global Tables" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="mumbai">
+          <mxGeometry x="250" y="280" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-redis" value="ElastiCache (Primary)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="mumbai">
+          <mxGeometry x="40" y="400" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="mumbai-msk" value="MSK (Active Consumers)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="mumbai">
+          <mxGeometry x="250" y="400" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Hyderabad Region (Passive) -->
+        <mxCell id="hyderabad" value="Passive Region: ap-south-2 (Hyderabad)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=30;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="150" width="450" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-alb" value="ALB (Standby)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="hyderabad">
+          <mxGeometry x="165" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-eks" value="EKS Cluster (Minimal Nodes)&#10;0% Traffic - Hot Standby" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="hyderabad">
+          <mxGeometry x="90" y="130" width="270" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-aurora" value="Aurora Global DB (Reader)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="hyderabad">
+          <mxGeometry x="40" y="280" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-dynamo" value="DynamoDB Global Tables" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="hyderabad">
+          <mxGeometry x="250" y="280" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-redis" value="ElastiCache (Replica)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="hyderabad">
+          <mxGeometry x="40" y="400" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="hyd-msk" value="MSK (Passive / Mirror)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="hyderabad">
+          <mxGeometry x="250" y="400" width="160" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Routing Edges -->
+        <mxCell id="route-active" edge="1" parent="1" source="route53" target="mumbai-alb">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="route-passive" edge="1" parent="1" source="route53" target="hyd-alb">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="765" y="60" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Replication Edges -->
+        <mxCell id="repl-aurora" value="Async Storage Rep (&lt; 1s lag)" edge="1" parent="1" source="mumbai-aurora" target="hyd-aurora">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="repl-dynamo" value="Multi-Active Rep" edge="1" parent="1" source="mumbai-dynamo" target="hyd-dynamo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="repl-redis" value="Async Sync" edge="1" parent="1" source="mumbai-redis" target="hyd-redis">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="repl-msk" value="MSK Replicator" edge="1" parent="1" source="mumbai-msk" target="hyd-msk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,123 @@
+<mxfile host="app.diagrams.net" modified="2026-05-15T12:00:00.000Z" agent="Mozilla/5.0" version="21.1.2" type="device">
+  <diagram id="current-architecture" name="PaySecure Single-Region Architecture">
+    <mxGraphModel dx="1422" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- AWS Region Box -->
+        <mxCell id="region-box" value="AWS Region: ap-south-1 (Mumbai)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;startSize=30;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1080" height="740" as="geometry" />
+        </mxCell>
+        
+        <!-- VPC Box -->
+        <mxCell id="vpc-box" value="VPC" style="swimlane;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;startSize=30;dashed=1;" vertex="1" parent="region-box">
+          <mxGeometry x="30" y="50" width="1020" height="660" as="geometry" />
+        </mxCell>
+
+        <!-- Application Load Balancer -->
+        <mxCell id="alb" value="ALB + AWS WAF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="vpc-box">
+          <mxGeometry x="450" y="50" width="120" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- EKS Cluster Box -->
+        <mxCell id="eks-box" value="EKS Cluster (Istio Service Mesh)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;startSize=30;" vertex="1" parent="vpc-box">
+          <mxGeometry x="50" y="150" width="600" height="350" as="geometry" />
+        </mxCell>
+
+        <!-- Microservices inside EKS -->
+        <mxCell id="payment-api" value="payment-api" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="40" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="merchant-portal" value="merchant-portal" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="40" y="110" width="120" height="40" as="geometry" />
+        </mxCell>
+        
+        <mxCell id="transaction-processor" value="transaction-processor" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="240" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="fraud-detection" value="fraud-detection" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="240" y="110" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="rate-limiter" value="rate-limiter" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="240" y="170" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="settlement-engine" value="settlement-engine" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="440" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="reconciliation-worker" value="reconciliation-worker" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="440" y="110" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="notification-service" value="notification-service" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="440" y="170" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="audit-logger" value="audit-logger" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="440" y="230" width="120" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="webhook-dispatcher" value="webhook-dispatcher" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="440" y="290" width="120" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Observability & Management in EKS -->
+        <mxCell id="health-monitor" value="health-monitor" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="eks-box">
+          <mxGeometry x="40" y="290" width="120" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- PCI DSS CDE Box -->
+        <mxCell id="cde-box" value="PCI DSS CDE Boundary" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=30;dashed=1;dashPattern=8 8;" vertex="1" parent="eks-box">
+          <mxGeometry x="40" y="170" width="160" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="tokenisation-service" value="tokenisation-service" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="cde-box">
+          <mxGeometry x="20" y="40" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Stateful Services Box -->
+        <mxCell id="stateful-box" value="Data &amp; Messaging Layer" style="swimlane;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;startSize=30;" vertex="1" parent="vpc-box">
+          <mxGeometry x="720" y="150" width="250" height="350" as="geometry" />
+        </mxCell>
+
+        <mxCell id="aurora" value="Aurora PostgreSQL&#10;(1 Writer, 2 Readers)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="stateful-box">
+          <mxGeometry x="65" y="50" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="dynamodb" value="DynamoDB&#10;(Session &amp; Idemp.)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="stateful-box">
+          <mxGeometry x="65" y="130" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="redis" value="ElastiCache Redis&#10;(Cluster Mode)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="stateful-box">
+          <mxGeometry x="65" y="210" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="msk" value="Amazon MSK&#10;(Kafka - 6 Brokers)" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="stateful-box">
+          <mxGeometry x="65" y="290" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- AWS Services via PrivateLink -->
+        <mxCell id="privatelink-box" value="AWS Services (via PrivateLink)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;startSize=30;" vertex="1" parent="vpc-box">
+          <mxGeometry x="50" y="530" width="600" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="kms" value="AWS KMS" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="privatelink-box">
+          <mxGeometry x="50" y="40" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="secrets-manager" value="Secrets Manager" style="rounded=1;whiteSpace=wrap;html=1;" vertex="1" parent="privatelink-box">
+          <mxGeometry x="250" y="40" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="Amazon S3" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;" vertex="1" parent="privatelink-box">
+          <mxGeometry x="450" y="30" width="100" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Transit Gateway -->
+        <mxCell id="transit-gateway" value="Transit Gateway&#10;(To Banks &amp; NPCI)" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="vpc-box">
+          <mxGeometry x="800" y="540" width="120" height="80" as="geometry" />
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="edge-alb-api" edge="1" parent="vpc-box" source="alb" target="payment-api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-alb-portal" edge="1" parent="vpc-box" source="alb" target="merchant-portal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

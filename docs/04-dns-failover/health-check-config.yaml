@@ -1,0 +1,61 @@
+# Route 53 and CloudWatch Health Check Configuration for PaySecure DR
+
+# Primary Region (ap-south-1) Endpoint Health Check
+HealthCheck_Primary_API:
+  Type: HTTPS
+  ResourcePath: /health/deep
+  FullyQualifiedDomainName: primary-alb.paysecure.in
+  Port: 443
+  RequestInterval: 10 # Fast interval for aggressive RTO
+  FailureThreshold: 3 # 3 failures at 10s = 30s detection time
+  EnableSNI: true
+  Regions:
+    - ap-southeast-1
+    - eu-west-1
+    - us-east-1
+
+# Secondary Region (ap-south-2) Endpoint Health Check
+HealthCheck_Secondary_API:
+  Type: HTTPS
+  ResourcePath: /health/deep
+  FullyQualifiedDomainName: standby-alb.paysecure.in
+  Port: 443
+  RequestInterval: 10
+  FailureThreshold: 3
+  EnableSNI: true
+  Regions:
+    - ap-southeast-1
+    - eu-west-1
+    - us-east-1
+
+# CloudWatch Alarm: Primary Region High 5xx Error Rate
+CloudWatch_Primary_5xx_Errors:
+  AlarmName: PaySecure-Primary-High5xx
+  MetricName: HTTPCode_Target_5XX_Count
+  Namespace: AWS/ApplicationELB
+  Statistic: Sum
+  Period: 60
+  EvaluationPeriods: 2
+  Threshold: 50
+  ComparisonOperator: GreaterThanThreshold
+
+# CloudWatch Alarm: Aurora Global Database Replication Lag
+CloudWatch_Aurora_Repl_Lag:
+  AlarmName: PaySecure-Aurora-Replication-Lag-Fatal
+  MetricName: AuroraGlobalDBReplicationLag
+  Namespace: AWS/RDS
+  Statistic: Average
+  Period: 60
+  EvaluationPeriods: 2
+  Threshold: 60000 # 60 seconds (Regulatory RPO limit)
+  ComparisonOperator: GreaterThanThreshold
+
+# Composite Alarm: The DR Failover Trigger
+Composite_Failover_Trigger:
+  AlarmName: PaySecure-DR-Failover-Trigger
+  AlarmRule: >
+    ALARM(HealthCheck_Primary_API_Failed) OR 
+    ALARM(PaySecure-Primary-High5xx)
+  ActionsEnabled: true
+  AlarmActions:
+    - arn:aws:sns:ap-south-2:ACCOUNT_ID:Trigger-Orchestrator-Lambda
