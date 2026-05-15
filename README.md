@@ -39,4 +39,4 @@ Mapped against:
 - CERT-In Cyber Security Directions (6-hour reporting).
 
 ---
-*Developed as part of the 15-day Innovation Project for PaySecure Gateway Private Limited.*
+
